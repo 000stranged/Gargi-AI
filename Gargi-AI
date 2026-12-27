@@ -1,0 +1,248 @@
+from pathlib import Path
+
+html = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="GARGI AI — free learning and research search for students." />
+  <title>GARGI AI — Learn Without Limits</title>
+  <style>
+    :root {
+      --maroon: #681b24;
+      --deep: #3d1018;
+      --gold: #bd8734;
+      --cream: #fffaf0;
+      --paper: #fffdf8;
+      --ink: #302326;
+      --muted: #75686a;
+      --line: #eadfce;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    header {
+      padding: 34px 18px 26px;
+      text-align: center;
+      color: white;
+      background: linear-gradient(135deg, var(--deep), var(--maroon));
+      border-bottom: 5px solid var(--gold);
+    }
+    .mark {
+      display: inline-grid;
+      place-items: center;
+      width: 54px;
+      height: 54px;
+      margin-bottom: 8px;
+      border: 2px solid #e2b86e;
+      border-radius: 50%;
+      color: #f4d69b;
+      font-size: 37px;
+      font-weight: bold;
+    }
+    h1 { margin: 0; font-size: clamp(34px, 7vw, 54px); letter-spacing: 5px; }
+    .subtitle { margin: 8px 0 0; color: #f5dfbd; font: 15px/1.5 Arial, sans-serif; }
+    .free-badge {
+      display: inline-block;
+      margin-top: 15px;
+      padding: 6px 13px;
+      border: 1px solid #e2b86e;
+      border-radius: 30px;
+      color: #ffe6b5;
+      font: bold 12px Arial, sans-serif;
+      letter-spacing: 1px;
+    }
+    main { width: min(920px, 92%); margin: 30px auto 60px; }
+    .intro { text-align: center; margin-bottom: 24px; }
+    .intro h2 { color: var(--maroon); margin-bottom: 8px; }
+    .intro p { color: var(--muted); font: 15px/1.6 Arial, sans-serif; }
+    .search-panel {
+      padding: 22px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 8px 25px #4a1c1410;
+    }
+    label { display: block; margin-bottom: 8px; color: var(--deep); font-weight: bold; }
+    .search-row { display: flex; gap: 9px; }
+    input {
+      flex: 1; min-width: 0; padding: 14px 15px;
+      border: 1px solid #d8c7b5; border-radius: 10px;
+      font: 16px Arial, sans-serif; outline-color: var(--gold);
+    }
+    button {
+      border: 0; border-radius: 10px; padding: 13px 20px;
+      background: var(--maroon); color: white; cursor: pointer;
+      font: bold 15px Arial, sans-serif;
+    }
+    button:hover { background: var(--deep); }
+    .subjects { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 17px; }
+    .subject {
+      padding: 8px 12px; border: 1px solid #ddc9aa; border-radius: 20px;
+      background: #fff9ed; color: var(--maroon); cursor: pointer;
+      font: 13px Arial, sans-serif;
+    }
+    .subject.active { background: #f0dfc1; border-color: var(--gold); font-weight: bold; }
+    #status { min-height: 24px; margin: 18px 2px 8px; color: var(--muted); font: 14px Arial, sans-serif; }
+    #results { display: grid; gap: 12px; }
+    .card {
+      padding: 18px; border: 1px solid var(--line); border-radius: 13px;
+      background: var(--paper);
+    }
+    .card h3 { margin: 0 0 8px; color: var(--maroon); font-size: 21px; }
+    .card p { margin: 0 0 12px; color: #55494a; font: 14px/1.65 Arial, sans-serif; }
+    .card a { color: #8b541b; font: bold 13px Arial, sans-serif; text-decoration: none; }
+    .card a:hover { text-decoration: underline; }
+    .notice {
+      margin-top: 24px; padding: 15px 17px; border-left: 4px solid var(--gold);
+      background: #f8efdf; color: #5e5050; font: 13px/1.6 Arial, sans-serif;
+    }
+    footer { padding: 22px; text-align: center; color: var(--muted); font: 12px Arial, sans-serif; }
+    @media (max-width: 560px) {
+      .search-row { flex-direction: column; }
+      .search-row button { width: 100%; }
+      .search-panel { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="mark" aria-hidden="true">G</div>
+    <h1>GARGI AI</h1>
+    <p class="subtitle">Your Learning. Your Opportunities. Your Guide.</p>
+    <span class="free-badge">FREE TO USE · NO SUBSCRIPTION · NO PAYMENT</span>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h2>Knowledge should be accessible to everyone.</h2>
+      <p>Explore subjects, discover concepts and begin your research. Choose a subject or search for any topic.</p>
+    </section>
+
+    <section class="search-panel" aria-label="Topic search">
+      <label for="query">What would you like to learn today?</label>
+      <div class="search-row">
+        <input id="query" type="search" placeholder="Try: Newton's laws, Mughal history, Hindi literature..." />
+        <button id="searchBtn" type="button">Search topic</button>
+      </div>
+      <div class="subjects" aria-label="Popular subjects">
+        <button class="subject active" data-subject="All subjects">All subjects</button>
+        <button class="subject" data-subject="Physics">Physics</button>
+        <button class="subject" data-subject="Chemistry">Chemistry</button>
+        <button class="subject" data-subject="Mathematics">Mathematics</button>
+        <button class="subject" data-subject="History">History</button>
+        <button class="subject" data-subject="Literature">Literature</button>
+        <button class="subject" data-subject="Sahitya">Sahitya</button>
+        <button class="subject" data-subject="Biology">Biology</button>
+        <button class="subject" data-subject="Computer Science">Computer Science</button>
+      </div>
+    </section>
+
+    <p id="status" role="status">Choose a subject or enter a topic to begin.</p>
+    <section id="results" aria-live="polite"></section>
+
+    <div class="notice">
+      <strong>About this first version:</strong> GARGI's topic search uses Wikipedia's public search service and links to the original articles. It is a free research-search prototype, not yet an AI tutor and not a complete web search engine. Always check important academic facts against textbooks, teachers and reliable primary sources.
+    </div>
+  </main>
+
+  <footer>GARGI AI · A student-first learning initiative</footer>
+
+  <script>
+    const queryInput = document.getElementById("query");
+    const statusBox = document.getElementById("status");
+    const resultsBox = document.getElementById("results");
+    const searchBtn = document.getElementById("searchBtn");
+    let selectedSubject = "All subjects";
+
+    document.querySelectorAll(".subject").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".subject").forEach(b => b.classList.remove("active"));
+        button.classList.add("active");
+        selectedSubject = button.dataset.subject;
+        if (selectedSubject !== "All subjects") {
+          queryInput.value = selectedSubject;
+          searchTopics();
+        } else {
+          queryInput.focus();
+        }
+      });
+    });
+
+    searchBtn.addEventListener("click", searchTopics);
+    queryInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") searchTopics();
+    });
+
+    async function searchTopics() {
+      const query = queryInput.value.trim();
+      if (!query) {
+        statusBox.textContent = "Please enter a topic to search.";
+        queryInput.focus();
+        return;
+      }
+
+      resultsBox.replaceChildren();
+      statusBox.textContent = "Searching for useful topic references…";
+      searchBtn.disabled = true;
+      searchBtn.textContent = "Searching…";
+
+      try {
+        const endpoint = "https://en.wikipedia.org/w/api.php"
+          + "?action=query&list=search&srsearch=" + encodeURIComponent(query)
+          + "&utf8=1&format=json&origin=*&srlimit=8";
+
+        const response = await fetch(endpoint);
+        if (!response.ok) throw new Error("Search service returned an error.");
+        const data = await response.json();
+        const items = data?.query?.search || [];
+
+        if (items.length === 0) {
+          statusBox.textContent = "No results found. Try different keywords.";
+          return;
+        }
+
+        statusBox.textContent = `Found ${items.length} results for “${query}”. Select an article to read more.`;
+
+        items.forEach(item => {
+          const card = document.createElement("article");
+          card.className = "card";
+
+          const title = document.createElement("h3");
+          title.textContent = item.title;
+
+          const summary = document.createElement("p");
+          summary.textContent = item.snippet
+            .replace(/<[^>]*>/g, "")
+            .replace(/&quot;/g, '"')
+            .replace(/&#039;/g, "'")
+            .replace(/&amp;/g, "&");
+
+          const link = document.createElement("a");
+          link.href = "https://en.wikipedia.org/?curid=" + encodeURIComponent(item.pageid);
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Read article on Wikipedia ↗";
+
+          card.append(title, summary, link);
+          resultsBox.appendChild(card);
+        });
+      } catch (error) {
+        statusBox.textContent = "Search is temporarily unavailable. Check your internet connection and try again.";
+      } finally {
+        searchBtn.disabled = false;
+        searchBtn.textContent = "Search topic";
+      }
+    }
+  </script>
+</body>
+</html>
+'''
+
+path = Path("/mnt/data/gargi_ai_starter.html")
+path.write_text(html, encoding="utf-8")
+print(f"Created: {path}")
